@@ -1,0 +1,59 @@
+# DeviceFlow Celery beat (scheduler)
+#
+# Install:
+#   sudo cp deploy/systemd/deviceflow-celery-beat.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now deviceflow-celery-beat.service
+#   sudo systemctl status deviceflow-celery-beat.service
+#
+# Logs:
+#   journalctl -u deviceflow-celery-beat -f
+#
+# Prerequisites:
+#   - Repo at /home/mrhib/DeviceFlow
+#   - venv at /home/mrhib/DeviceFlow/backend/.venv
+#   - Env file at /home/mrhib/DeviceFlow/.env (REDIS_URL, DATABASE_URL, …)
+#   - Redis running, and the worker (deviceflow-celery.service) running
+#
+# Run only ONE beat process. Two beat processes send duplicate tasks.
+
+[Unit]
+Description=DeviceFlow Celery beat scheduler
+After=network-online.target
+Wants=network-online.target
+# Uncomment if Postgres/Redis are also systemd units on this host:
+# After=network-online.target postgresql.service redis-server.service
+# Requires=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=mrhib
+Group=mrhib
+WorkingDirectory=/home/mrhib/DeviceFlow/backend
+
+# Root .env (same as deviceflow-api.service).
+EnvironmentFile=-/home/mrhib/DeviceFlow/.env
+
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/home/mrhib/DeviceFlow/backend/.venv/bin/celery \
+    -A config \
+    beat \
+    --loglevel=info \
+    --schedule=/home/mrhib/DeviceFlow/backend/celerybeat-schedule
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=mixed
+
+# Hardening (safe defaults for a home-server API)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/mrhib/DeviceFlow/backend
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+# DeviceFlow Celery worker
+#
+# Install:
+#   sudo cp deploy/systemd/deviceflow-celery.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now deviceflow-celery.service
+#   sudo systemctl status deviceflow-celery.service
+#
+# Logs:
+#   journalctl -u deviceflow-celery -f
+#
+# Prerequisites:
+#   - Repo at /home/mrhib/DeviceFlow
+#   - venv at /home/mrhib/DeviceFlow/backend/.venv
+#   - Env file at /home/mrhib/DeviceFlow/.env (REDIS_URL, DATABASE_URL, …)
+#   - Redis running (local service, Docker, or remote REDIS_URL)
+
+[Unit]
+Description=DeviceFlow Celery worker
+After=network-online.target
+Wants=network-online.target
+# Uncomment if Postgres/Redis are also systemd units on this host:
+# After=network-online.target postgresql.service redis-server.service
+# Requires=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=mrhib
+Group=mrhib
+WorkingDirectory=/home/mrhib/DeviceFlow/backend
+
+# Root .env (same as deviceflow-api.service).
+EnvironmentFile=-/home/mrhib/DeviceFlow/.env
+
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/home/mrhib/DeviceFlow/backend/.venv/bin/celery \
+    -A config \
+    worker \
+    --loglevel=info \
+    --concurrency=2
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=mixed
+
+# Hardening (safe defaults for a home-server API)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/mrhib/DeviceFlow/backend
+
+[Install]
+WantedBy=multi-user.target
