@@ -319,7 +319,7 @@ export function ContactsPage() {
         </div>
       </section>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <h2 className="contacts-section-title">{t('contacts.create')}</h2>
         <form className="auth-form" onSubmit={(e) => void onCreate(e)}>
           <div className="toolbar">
@@ -487,7 +487,7 @@ export function ContactsPage() {
               </span>
             </div>
             <p className="muted-text">{t('contacts.previewHint')}</p>
-            <div className="toolbar" style={{ marginBottom: 8 }}>
+            <div className="toolbar mb-2">
               <Button
                 type="button"
                 variant="secondary"

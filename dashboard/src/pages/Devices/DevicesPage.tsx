@@ -64,8 +64,8 @@ export function DevicesPage() {
         <p>{t('devices.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('devices.pairTitle')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('devices.pairTitle')}</h2>
         <div className="toolbar">
           <Field label={t('devices.deviceName')} htmlFor="deviceName">
             <TextInput
@@ -91,7 +91,7 @@ export function DevicesPage() {
             <p className="muted-text">{t('devices.mockHint')}</p>
           </div>
         ) : null}
-        {error ? <div className="auth-error" style={{ marginTop: 12 }}>{error}</div> : null}
+        {error ? <div className="auth-error mt-3">{error}</div> : null}
       </section>
 
       <div className="table-wrap">

@@ -172,11 +172,11 @@ export function GroupsPage() {
       {error ? <div className="auth-error">{error}</div> : null}
       {notice ? <div className="auth-success">{notice}</div> : null}
 
-      <section className="panel" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">
           {editingId ? t('groups.editTitle') : t('groups.createTitle')}
         </h2>
-        <div className="toolbar">
+        <div className="toolbar toolbar-spaced-bottom">
           <Field label={t('groups.name')} htmlFor="group-name">
             <TextInput
               id="group-name"
@@ -195,27 +195,17 @@ export function GroupsPage() {
           ) : null}
         </div>
         <Field label={t('groups.devices')}>
-          <div
-            style={{
-              maxHeight: 180,
-              overflow: 'auto',
-              border: '1px solid var(--border, #e5e7eb)',
-              borderRadius: 8,
-              padding: 8,
-            }}
-          >
+          <div className="checkbox-scroll">
             {devices.map((device) => (
-              <label
-                key={device.id}
-                style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '3px 0' }}
-              >
+              <label key={device.id} className="checkbox-row">
                 <input
                   type="checkbox"
                   checked={selectedIds.includes(device.id)}
                   onChange={() => toggleDevice(device.id)}
                 />
                 <span>
-                  {device.name} <span className="muted-text">({device.status})</span>
+                  {device.name}{' '}
+                  <span className="muted-text">({device.status})</span>
                 </span>
               </label>
             ))}
@@ -226,8 +216,8 @@ export function GroupsPage() {
         </Field>
       </section>
 
-      <section className="panel" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('groups.listTitle')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('groups.listTitle')}</h2>
         <div className="table-wrap">
           <table className="data-table">
             <thead>
@@ -278,7 +268,7 @@ export function GroupsPage() {
       </section>
 
       <section className="panel">
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('groups.actionsTitle')}</h2>
+        <h2 className="section-title">{t('groups.actionsTitle')}</h2>
         <div className="toolbar">
           <Field label={t('groups.group')} htmlFor="action-group">
             <select
@@ -358,7 +348,7 @@ export function GroupsPage() {
           </Field>
         ) : null}
 
-        <div className="toolbar" style={{ marginTop: 12 }}>
+        <div className="toolbar toolbar-spaced">
           <Button
             type="button"
             disabled={busy || !actionGroupId}

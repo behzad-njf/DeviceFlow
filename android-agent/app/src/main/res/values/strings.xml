@@ -44,6 +44,7 @@
     <string name="pairing_in_progress">Pairing…</string>
     <string name="pairing_failed">Pairing failed: %1$s</string>
     <string name="pairing_https_required">This app requires an HTTPS server URL</string>
+    <string name="pairing_unknown_error">unknown error</string>
 
     <string name="permissions_intro_title">About permissions</string>
     <string name="permissions_intro_body">DeviceFlow needs phone permissions to send/receive SMS, run USSD, and stay online. Grant them now, or open Settings if Android blocked a prompt.</string>
@@ -203,4 +204,53 @@
     <string name="messages_clear_filters">Clear filters</string>
     <string name="messages_clear_history">Clear history</string>
     <string name="messages_empty">No messages match these filters.</string>
+
+    <string name="action_cancel">Cancel</string>
+    <string name="pairing_server_url_hint">Example: https://sms.example.com</string>
+    <string name="pairing_code_hint">Code from Devices → Pair device</string>
+    <string name="pairing_step_hint">Create a pairing code in your DeviceFlow dashboard, then enter it here with your server URL.</string>
+    <string name="pairing_security_note">Encrypted HTTPS connection</string>
+    <string name="pairing_version">DeviceFlow Agent · v%1$s</string>
+
+    <string name="home_last_sync_never">Never</string>
+    <string name="home_status_online_desc">Connected to the DeviceFlow server.</string>
+    <string name="home_status_service_desc">Service is running. Waiting for the next heartbeat.</string>
+    <string name="home_status_offline_desc">Agent service is stopped. Start it to stay online.</string>
+    <string name="home_sync_error_title">Last sync error</string>
+    <string name="home_security_desc">Launcher icon and app passcode</string>
+    <string name="home_permissions_desc">SMS, phone, and USSD access</string>
+    <string name="home_battery_desc">Keep the agent running in the background</string>
+    <string name="home_help_desc">Guides and troubleshooting</string>
+    <string name="home_unpair_title">Device pairing</string>
+    <string name="home_unpair_body">Unpairing stops the agent service and removes this phone\'s credentials.</string>
+    <string name="unpair_confirm_title">Unpair this device?</string>
+    <string name="unpair_confirm_body">The agent service will stop and this phone will need a new pairing code.</string>
+
+    <string name="permissions_progress">%1$d of %2$d granted</string>
+    <string name="permissions_progress_hint">Grant each item for reliable SMS, USSD, and background operation.</string>
+    <string name="permissions_all_granted">All permissions are granted.</string>
+    <string name="perm_group_core_title">Core SMS</string>
+    <string name="perm_group_core_subtitle">Required to send and receive messages.</string>
+    <string name="perm_group_device_title">Phone &amp; device</string>
+    <string name="perm_group_device_subtitle">SIM details, USSD dialing, and background alerts.</string>
+    <string name="perm_group_optional_title">Optional features</string>
+    <string name="perm_group_optional_subtitle">Contacts, call log, location, and USSD reply capture.</string>
+    <string name="perm_call_log_denied">Recent calls will not be available on the dashboard.</string>
+
+    <string name="battery_keep_running_title">Keep DeviceFlow running</string>
+    <string name="battery_status_title">Battery access</string>
+    <string name="battery_status_unrestricted_desc">DeviceFlow can run in the background without battery restrictions.</string>
+    <string name="battery_status_restricted_desc">Android may pause the agent in the background.</string>
+
+    <string name="security_passcode_desc">Lock the app UI. SMS and heartbeats keep running.</string>
+    <string name="security_show_passcode">Show passcode</string>
+    <string name="security_hide_passcode">Hide passcode</string>
+    <string name="security_confirm_hide_title">Hide launcher icon?</string>
+    <string name="security_confirm_hide_body">The app icon will disappear from your app list. Reopen it by dialing *#*#%1$s#*#* in the Phone app or from the dashboard.</string>
+    <string name="security_confirm_hide_action">Hide icon</string>
+    <string name="security_confirm_clear_title">Clear passcode?</string>
+    <string name="security_confirm_clear_body">The app will no longer be locked when opened.</string>
+    <string name="security_confirm_clear_action">Clear passcode</string>
+
+    <string name="lock_dots_cd">%1$d of 8 digits entered</string>
 </resources>

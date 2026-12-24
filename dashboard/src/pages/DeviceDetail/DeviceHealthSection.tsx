@@ -85,9 +85,9 @@ export function DeviceHealthSection({ device }: Props) {
     sims.length > 0
 
   return (
-    <section className="panel device-health" style={{ marginBottom: 24 }}>
+    <section className="panel device-health panel-spaced">
       <div className="device-health-header">
-        <h2 style={{ fontSize: 16, margin: 0 }}>{t('detail.health')}</h2>
+        <h2 className="device-health-title">{t('detail.health')}</h2>
         <div className={`health-score-badge health-score-${scoreTone(score)}`}>
           <span className="health-score-value">{score}</span>
           <span className="health-score-label">{t('detail.healthScore')}</span>

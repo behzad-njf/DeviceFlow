@@ -118,8 +118,8 @@ export function WebhooksPage() {
         <p>{t('webhooks.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('webhooks.builder')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('webhooks.builder')}</h2>
         <form className="auth-form" onSubmit={(e) => void onCreate(e)}>
           <div className="toolbar">
             <Field label={t('webhooks.project')} htmlFor="wh-project">
@@ -148,7 +148,7 @@ export function WebhooksPage() {
             </Field>
             <Button type="submit">{t('webhooks.create')}</Button>
           </div>
-          <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className="toolbar toolbar-spaced">
             {EVENT_OPTIONS.map((ev) => (
               <label key={ev} className="checkbox-row" style={{ margin: 0 }}>
                 <input
@@ -162,7 +162,7 @@ export function WebhooksPage() {
           </div>
         </form>
         {secretOnce ? (
-          <div className="auth-error" style={{ marginTop: 12 }}>
+          <div className="auth-error mt-3">
             {t('webhooks.secretOnce')}: <code>{secretOnce}</code>
           </div>
         ) : null}
@@ -170,7 +170,7 @@ export function WebhooksPage() {
 
       {error ? <div className="auth-error">{error}</div> : null}
 
-      <div className="table-wrap" style={{ marginBottom: 24 }}>
+      <div className="table-wrap mb-5">
         <table className="data-table">
           <thead>
             <tr>

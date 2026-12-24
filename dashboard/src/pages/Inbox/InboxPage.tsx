@@ -99,8 +99,12 @@ export function InboxPage() {
         <h1>{t('inbox.title')}</h1>
         <p>{t('inbox.subtitle')}</p>
       </header>
-      {error ? <div className="auth-error">{error}</div> : null}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) 2fr', gap: 16 }}>
+      {error ? (
+        <div className="auth-error status-page-msg" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <div className="inbox-layout">
         <div className="table-wrap">
           <table className="data-table">
             <thead>
@@ -112,7 +116,10 @@ export function InboxPage() {
             </thead>
             <tbody>
               {items.map((c) => (
-                <tr key={c.id}>
+                <tr
+                  key={c.id}
+                  className={selected === c.id ? 'is-selected' : undefined}
+                >
                   <td>
                     {c.contact_name || c.phone_number}
                     {c.unread_count ? ` (${c.unread_count})` : ''}
@@ -137,32 +144,27 @@ export function InboxPage() {
             </tbody>
           </table>
         </div>
-        <section className="panel">
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>
+        <section className="panel inbox-thread-panel">
+          <h2 className="section-title">
             {selected ? t('inbox.thread') : t('inbox.select')}
           </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 420, overflow: 'auto' }}>
+          <div className="inbox-thread">
             {thread.map((ev, idx) => (
               <div
                 key={`${ev.at}-${idx}`}
-                style={{
-                  alignSelf: ev.direction === 'outbound' ? 'flex-end' : 'flex-start',
-                  maxWidth: '80%',
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  background:
-                    ev.direction === 'outbound'
-                      ? 'var(--accent-soft, #dbeafe)'
-                      : 'var(--surface-2, #f3f4f6)',
-                }}
+                className={`thread-bubble ${
+                  ev.direction === 'outbound' ? 'is-outbound' : ''
+                }`.trim()}
               >
-                <div style={{ fontSize: 11, opacity: 0.7 }}>{ev.direction} · {ev.at}</div>
+                <div className="thread-meta">
+                  {ev.direction} · {ev.at}
+                </div>
                 <div>{String(ev.message.body || '')}</div>
               </div>
             ))}
           </div>
           {selected ? (
-            <div style={{ marginTop: 16 }}>
+            <div className="inbox-reply">
               <Field label={t('inbox.reply')} htmlFor="draft">
                 <TextInput
                   id="draft"
@@ -172,11 +174,20 @@ export function InboxPage() {
                 />
               </Field>
               {draftNote ? <p className="muted-text">{draftNote}</p> : null}
-              <div className="toolbar" style={{ marginTop: 8 }}>
-                <Button type="button" variant="secondary" disabled={busy} onClick={() => void onSuggest()}>
+              <div className="toolbar">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void onSuggest()}
+                >
                   {t('inbox.suggest')}
                 </Button>
-                <Button type="button" disabled={busy || !draft.trim()} onClick={() => void onSend()}>
+                <Button
+                  type="button"
+                  disabled={busy || !draft.trim()}
+                  onClick={() => void onSend()}
+                >
                   {t('inbox.send')}
                 </Button>
               </div>

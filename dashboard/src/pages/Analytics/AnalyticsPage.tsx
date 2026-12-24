@@ -16,26 +16,13 @@ import { useAuthStore } from '../../features/auth/authStore'
 function Bar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0
   return (
-    <div className="series-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+    <div className="series-item">
+      <div className="bar-row-head">
         <span>{label}</span>
         <strong>{value}</strong>
       </div>
-      <div
-        style={{
-          height: 8,
-          borderRadius: 4,
-          background: 'var(--border)',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            width: `${pct}%`,
-            height: '100%',
-            background: 'var(--accent)',
-          }}
-        />
+      <div className="bar-track" aria-hidden="true">
+        <div className="bar-fill" style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
@@ -99,29 +86,31 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="panel-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: '1fr 1fr' }}>
+      <div className="panel-grid">
         <section className="panel">
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('analytics.operators')}</h2>
+          <h2 className="section-title">{t('analytics.operators')}</h2>
           {operators.length ? (
-            operators.map((row) => (
-              <Bar
-                key={row.operator}
-                label={`${row.operator} · ${
-                  row.avg_latency_ms != null
-                    ? `${Math.round(row.avg_latency_ms)}ms`
-                    : '—'
-                }`}
-                value={row.sent}
-                max={maxOp}
-              />
-            ))
+            <div className="series-list">
+              {operators.map((row) => (
+                <Bar
+                  key={row.operator}
+                  label={`${row.operator} · ${
+                    row.avg_latency_ms != null
+                      ? `${Math.round(row.avg_latency_ms)}ms`
+                      : '—'
+                  }`}
+                  value={row.sent}
+                  max={maxOp}
+                />
+              ))}
+            </div>
           ) : (
             <p className="muted-text">{t('analytics.empty')}</p>
           )}
         </section>
 
         <section className="panel">
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('analytics.latencyByMode')}</h2>
+          <h2 className="section-title">{t('analytics.latencyByMode')}</h2>
           {latency.length ? (
             <div className="table-wrap">
               <table className="data-table">
@@ -153,24 +142,26 @@ export function AnalyticsPage() {
         </section>
       </div>
 
-      <section className="panel" style={{ marginTop: 16 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('analytics.hourlySent')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('analytics.hourlySent')}</h2>
         {series.length ? (
-          series.map((point) => (
-            <Bar
-              key={String(point.t)}
-              label={point.t ? new Date(point.t).toLocaleString() : '—'}
-              value={point.v}
-              max={maxSeries}
-            />
-          ))
+          <div className="series-list">
+            {series.map((point) => (
+              <Bar
+                key={String(point.t)}
+                label={point.t ? new Date(point.t).toLocaleString() : '—'}
+                value={point.v}
+                max={maxSeries}
+              />
+            ))}
+          </div>
         ) : (
           <p className="muted-text">{t('analytics.empty')}</p>
         )}
       </section>
 
-      <section className="panel" style={{ marginTop: 16 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('analytics.devices')}</h2>
+      <section className="panel">
+        <h2 className="section-title">{t('analytics.devices')}</h2>
         <div className="table-wrap">
           <table className="data-table">
             <thead>

@@ -68,7 +68,7 @@ export function PlaygroundPage() {
         <p>{t('playground.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <form className="auth-form" onSubmit={(e) => void onSend(e)}>
           <div className="toolbar">
             <Field label={t('playground.method')} htmlFor="pg-method">
@@ -125,37 +125,31 @@ export function PlaygroundPage() {
           <Field label={t('playground.body')} htmlFor="pg-body">
             <textarea
               id="pg-body"
-              className="df-input"
+              className="df-input mono-input"
               rows={10}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }}
             />
           </Field>
           <Button type="submit">{t('playground.send')}</Button>
         </form>
       </section>
 
-      {error ? <div className="auth-error">{error}</div> : null}
+      {error ? (
+        <div className="auth-error status-page-msg" role="alert">
+          {error}
+        </div>
+      ) : null}
       {status !== null ? (
         <section className="panel">
-          <h2 style={{ fontSize: 16, marginBottom: 8 }}>
+          <h2 className="section-title">
             {t('playground.response')} · HTTP {status}
           </h2>
-          <pre
-            style={{
-              margin: 0,
-              overflow: 'auto',
-              fontSize: 12,
-              maxHeight: 420,
-            }}
-          >
-            {response}
-          </pre>
+          <pre className="json-block playground-response">{response}</pre>
         </section>
       ) : null}
 
-      <p style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: 13 }}>
+      <p className="playground-docs">
         {t('playground.docsHint')}{' '}
         <a href="/api/v1/docs/" target="_blank" rel="noreferrer">
           /api/v1/docs/

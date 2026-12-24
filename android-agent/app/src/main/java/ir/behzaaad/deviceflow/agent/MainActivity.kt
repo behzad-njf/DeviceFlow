@@ -4,12 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -28,6 +30,8 @@ import ir.behzaaad.deviceflow.agent.security.LauncherVisibility
 import ir.behzaaad.deviceflow.agent.service.AgentKeepAlive
 import ir.behzaaad.deviceflow.agent.service.AgentService
 import ir.behzaaad.deviceflow.agent.ui.battery.BatteryOptimizationScreen
+import ir.behzaaad.deviceflow.agent.ui.components.ConfirmDialog
+import ir.behzaaad.deviceflow.agent.ui.components.DfIcons
 import ir.behzaaad.deviceflow.agent.ui.help.HelpScreen
 import ir.behzaaad.deviceflow.agent.ui.help.HelpTopic
 import ir.behzaaad.deviceflow.agent.ui.help.HelpTopicScreen
@@ -61,11 +65,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             DeviceFlowTheme {
-                // Keep content clear of status bar + gesture/nav bar with edge-to-edge.
                 Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .safeDrawingPadding(),
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
                 ) {
                     val context = LocalContext.current
                     val prefs = remember { AgentPreferences(this) }
@@ -117,82 +119,85 @@ class MainActivity : ComponentActivity() {
                             onUnlocked = { locked = false },
                         )
                     } else {
-                        when (val current = screen) {
-                            AppScreen.Home ->
-                                HomeScreen(
-                                    onOpenPermissions = { screen = AppScreen.Permissions },
-                                    onOpenBattery = { screen = AppScreen.Battery },
-                                    onOpenHelp = { screen = AppScreen.Help },
-                                    onOpenSecurity = { screen = AppScreen.Security },
-                                    onLockNow = { locked = true },
-                                    onUnpair = { screen = AppScreen.Pairing },
-                                )
-                            AppScreen.Pairing ->
-                                PairingScreen(
-                                    canRequestPermissions = canRequestPermissions,
-                                    onPaired = { screen = AppScreen.Home },
-                                    onOpenPermissions = { screen = AppScreen.Permissions },
-                                    onOpenHelp = { screen = AppScreen.Help },
-                                )
-                            AppScreen.Permissions ->
-                                PermissionsScreen(
-                                    onBack = {
-                                        screen = if (prefs.isPaired) AppScreen.Home else AppScreen.Pairing
-                                    },
-                                )
-                            AppScreen.Battery ->
-                                BatteryOptimizationScreen(
-                                    onBack = { screen = AppScreen.Home },
-                                )
-                            AppScreen.Help ->
-                                HelpScreen(
-                                    onOpenTopic = { screen = AppScreen.HelpDetail(it) },
-                                    onBack = {
-                                        screen = if (prefs.isPaired) AppScreen.Home else AppScreen.Pairing
-                                    },
-                                )
-                            AppScreen.Security ->
-                                SecuritySettingsScreen(
-                                    onLocked = { locked = true },
-                                    onBack = { screen = AppScreen.Home },
-                                )
-                            is AppScreen.HelpDetail ->
-                                HelpTopicScreen(
-                                    topic = current.topic,
-                                    onBack = { screen = AppScreen.Help },
-                                )
+                        AnimatedContent(
+                            targetState = screen,
+                            transitionSpec = {
+                                fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                            },
+                            label = "screen",
+                        ) { current ->
+                            when (current) {
+                                AppScreen.Home ->
+                                    HomeScreen(
+                                        onOpenPermissions = { screen = AppScreen.Permissions },
+                                        onOpenBattery = { screen = AppScreen.Battery },
+                                        onOpenHelp = { screen = AppScreen.Help },
+                                        onOpenSecurity = { screen = AppScreen.Security },
+                                        onLockNow = { locked = true },
+                                        onUnpair = { screen = AppScreen.Pairing },
+                                    )
+                                AppScreen.Pairing ->
+                                    PairingScreen(
+                                        canRequestPermissions = canRequestPermissions,
+                                        onPaired = { screen = AppScreen.Home },
+                                        onOpenPermissions = { screen = AppScreen.Permissions },
+                                        onOpenHelp = { screen = AppScreen.Help },
+                                    )
+                                AppScreen.Permissions ->
+                                    PermissionsScreen(
+                                        onBack = {
+                                            screen = if (prefs.isPaired) {
+                                                AppScreen.Home
+                                            } else {
+                                                AppScreen.Pairing
+                                            }
+                                        },
+                                    )
+                                AppScreen.Battery ->
+                                    BatteryOptimizationScreen(
+                                        onBack = { screen = AppScreen.Home },
+                                    )
+                                AppScreen.Help ->
+                                    HelpScreen(
+                                        onOpenTopic = { screen = AppScreen.HelpDetail(it) },
+                                        onBack = {
+                                            screen = if (prefs.isPaired) {
+                                                AppScreen.Home
+                                            } else {
+                                                AppScreen.Pairing
+                                            }
+                                        },
+                                    )
+                                AppScreen.Security ->
+                                    SecuritySettingsScreen(
+                                        onLocked = { locked = true },
+                                        onBack = { screen = AppScreen.Home },
+                                    )
+                                is AppScreen.HelpDetail ->
+                                    HelpTopicScreen(
+                                        topic = current.topic,
+                                        onBack = { screen = AppScreen.Help },
+                                    )
+                            }
                         }
                     }
 
                     if (!locked && showPermissionsIntro) {
-                        AlertDialog(
-                            onDismissRequest = {
+                        ConfirmDialog(
+                            title = stringResource(R.string.permissions_intro_title),
+                            message = stringResource(R.string.permissions_intro_body),
+                            confirmLabel = stringResource(R.string.permissions_intro_read),
+                            dismissLabel = stringResource(R.string.permissions_intro_later),
+                            onConfirm = {
+                                prefs.permissionsGuidePromptShown = true
+                                showPermissionsIntro = false
+                                screen = AppScreen.Permissions
+                            },
+                            onDismiss = {
                                 prefs.permissionsGuidePromptShown = true
                                 showPermissionsIntro = false
                             },
-                            title = { Text(stringResource(R.string.permissions_intro_title)) },
-                            text = { Text(stringResource(R.string.permissions_intro_body)) },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        prefs.permissionsGuidePromptShown = true
-                                        showPermissionsIntro = false
-                                        screen = AppScreen.Permissions
-                                    },
-                                ) {
-                                    Text(stringResource(R.string.permissions_intro_read))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(
-                                    onClick = {
-                                        prefs.permissionsGuidePromptShown = true
-                                        showPermissionsIntro = false
-                                    },
-                                ) {
-                                    Text(stringResource(R.string.permissions_intro_later))
-                                }
-                            },
+                            icon = DfIcons.ShieldCheck,
                         )
                     }
                 }

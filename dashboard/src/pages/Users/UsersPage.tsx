@@ -54,7 +54,7 @@ export function UsersPage() {
         <p>{t('users.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <form className="auth-form" onSubmit={(e) => void onInvite(e)}>
           <div className="toolbar">
             <Field label={t('users.email')} htmlFor="u-email">

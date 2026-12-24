@@ -160,7 +160,7 @@ export function BulkPage() {
       {error ? <div className="auth-error">{error}</div> : null}
       {notice ? <div className="auth-success">{notice}</div> : null}
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <div className="bulk-mode-tabs">
           <button
             type="button"
@@ -179,7 +179,7 @@ export function BulkPage() {
         </div>
 
         <form className="auth-form" onSubmit={(e) => void onBulk(e)}>
-          <div className="toolbar" style={{ marginBottom: 12 }}>
+          <div className="toolbar toolbar-spaced-bottom">
             <Field label={t('bulk.project')} htmlFor="b-project">
               <select
                 id="b-project"
@@ -224,7 +224,7 @@ export function BulkPage() {
                   placeholder={t('contacts.searchPlaceholder')}
                 />
               </Field>
-              <div className="toolbar" style={{ marginBottom: 8 }}>
+              <div className="toolbar mb-2">
                 <Button
                   type="button"
                   variant="secondary"
@@ -265,11 +265,10 @@ export function BulkPage() {
             <Field label={t('bulk.csv')} htmlFor="b-csv">
               <textarea
                 id="b-csv"
-                className="df-input"
+                className="df-input mono-input"
                 rows={6}
                 value={csv}
                 onChange={(e) => setCsv(e.target.value)}
-                style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }}
               />
             </Field>
           )}
@@ -285,7 +284,7 @@ export function BulkPage() {
         </form>
       </section>
 
-      <div className="table-wrap" style={{ marginBottom: 24 }}>
+      <div className="table-wrap mb-5">
         <table className="data-table">
           <thead>
             <tr>

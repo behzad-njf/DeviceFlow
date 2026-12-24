@@ -64,7 +64,7 @@ export function TemplatesPage() {
         <p>{t('templates.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <form className="auth-form" onSubmit={(e) => void onCreate(e)}>
           <Field label={t('templates.name')} htmlFor="tpl-name">
             <TextInput id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -82,7 +82,7 @@ export function TemplatesPage() {
           <Button type="submit">{t('templates.create')}</Button>
         </form>
         {preview ? (
-          <p style={{ marginTop: 12 }}>
+          <p className="mt-3">
             {t('templates.preview')}: <strong>{preview}</strong>
           </p>
         ) : null}
@@ -105,7 +105,7 @@ export function TemplatesPage() {
               <tr key={tpl.id}>
                 <td>{tpl.name}</td>
                 <td>
-                  <code style={{ fontSize: 12 }}>{tpl.body}</code>
+                  <code className="code-inline">{tpl.body}</code>
                 </td>
                 <td>{tpl.variables.join(', ')}</td>
                 <td>

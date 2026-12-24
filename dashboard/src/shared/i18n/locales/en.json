@@ -26,12 +26,20 @@
     "audit": "Audit",
     "playground": "Playground",
     "logout": "Log out",
-    "groups": "Groups"
+    "groups": "Groups",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "primary": "Primary navigation",
+    "groupMonitor": "Monitor",
+    "groupFleet": "Fleet",
+    "groupPlatform": "Platform",
+    "groupAdmin": "Admin"
   },
   "ws": {
     "connected": "connected",
     "connecting": "connecting",
-    "disconnected": "disconnected"
+    "disconnected": "disconnected",
+    "ariaLabel": "Live connection: {{status}}"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -45,7 +53,22 @@
     "submitRegister": "Create account",
     "switchToRegister": "Need an account? Register",
     "switchToLogin": "Already have an account? Sign in",
-    "error": "Authentication failed"
+    "error": "Authentication failed",
+    "loginSubtitle": "Sign in to manage your devices, messages, and routing.",
+    "registerSubtitle": "Create your workspace and start pairing devices.",
+    "heroEyebrow": "DeviceFlow Control Plane",
+    "heroTitle": "Your SMS fleet, calm and in control.",
+    "heroSubtitle": "Monitor phones, route messages, and act on live events from one secure dashboard.",
+    "featureRealtimeTitle": "Live fleet visibility",
+    "featureRealtimeBody": "Online status, health, battery, and signal at a glance.",
+    "featureRoutingTitle": "Reliable routing",
+    "featureRoutingBody": "Smart queues, failover, and AI-assisted rules.",
+    "featureControlTitle": "Remote control",
+    "featureControlBody": "Commands, USSD, and OTA updates from the browser.",
+    "noAccount": "New to DeviceFlow?",
+    "haveAccount": "Already have an account?",
+    "signingIn": "Signing in…",
+    "creatingAccount": "Creating account…"
   },
   "overview": {
     "title": "Overview",
@@ -59,7 +82,17 @@
     "statsQueue": "Queue depth",
     "placeholder": "—",
     "aiScan": "Run AI anomaly scan",
-    "aiScanHint": "Scan failure spikes and push in-app alerts when findings appear."
+    "aiScanHint": "Scan failure spikes and push in-app alerts when findings appear.",
+    "aiTitle": "AI anomaly scan",
+    "aiScanning": "Scanning…",
+    "aiFindings": "Findings",
+    "aiNoFindings": "No anomalies found in the latest scan.",
+    "seriesTitle": "7-day message throughput",
+    "seriesHint": "Messages sent per day.",
+    "seriesEmpty": "No series data yet.",
+    "seriesValue": "{{count}} sent",
+    "scanError": "Anomaly scan failed. Please try again.",
+    "liveHint": "Updates automatically with live events and every 30s."
   },
   "live": {
     "title": "Live Monitor",
@@ -665,7 +698,10 @@
     "no": "no",
     "clear": "Clear",
     "close": "Close",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "skipToContent": "Skip to main content",
+    "loadingPage": "Loading page…"
   },
   "groups": {
     "title": "Device groups",

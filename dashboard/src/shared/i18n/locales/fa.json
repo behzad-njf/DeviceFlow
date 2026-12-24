@@ -26,12 +26,20 @@
     "audit": "حسابرسی",
     "playground": "زمین بازی API",
     "logout": "خروج",
-    "groups": "گروه‌ها"
+    "groups": "گروه‌ها",
+    "openMenu": "باز کردن منوی ناوبری",
+    "closeMenu": "بستن منوی ناوبری",
+    "primary": "ناوبری اصلی",
+    "groupMonitor": "پایش",
+    "groupFleet": "ناوگان",
+    "groupPlatform": "پلتفرم",
+    "groupAdmin": "مدیریت"
   },
   "ws": {
     "connected": "متصل",
     "connecting": "در حال اتصال",
-    "disconnected": "قطع"
+    "disconnected": "قطع",
+    "ariaLabel": "اتصال زنده: {{status}}"
   },
   "auth": {
     "loginTitle": "ورود",
@@ -45,7 +53,22 @@
     "submitRegister": "ایجاد حساب",
     "switchToRegister": "حساب ندارید؟ ثبت‌نام کنید",
     "switchToLogin": "حساب دارید؟ وارد شوید",
-    "error": "احراز هویت ناموفق بود"
+    "error": "احراز هویت ناموفق بود",
+    "loginSubtitle": "برای مدیریت دستگاه‌ها، پیام‌ها و مسیریابی وارد شوید.",
+    "registerSubtitle": "فضای کاری خود را بسازید و اتصال دستگاه‌ها را آغاز کنید.",
+    "heroEyebrow": "صفحه کنترل DeviceFlow",
+    "heroTitle": "ناوگان پیامکی شما، آرام و تحت کنترل.",
+    "heroSubtitle": "تلفن‌ها را پایش کنید، پیام‌ها را مسیریابی کنید و رویدادهای زنده را از یک داشبورد امن مدیریت کنید.",
+    "featureRealtimeTitle": "دید زنده از ناوگان",
+    "featureRealtimeBody": "وضعیت آنلاین، سلامت، باتری و آنتن در یک نگاه.",
+    "featureRoutingTitle": "مسیریابی مطمئن",
+    "featureRoutingBody": "صف‌های هوشمند، جایگزینی خودکار و قوانین مبتنی بر هوش مصنوعی.",
+    "featureControlTitle": "کنترل از راه دور",
+    "featureControlBody": "فرمان‌ها، USSD و به‌روزرسانی OTA از مرورگر.",
+    "noAccount": "تازه به DeviceFlow آمده‌اید؟",
+    "haveAccount": "از قبل حساب دارید؟",
+    "signingIn": "در حال ورود…",
+    "creatingAccount": "در حال ساخت حساب…"
   },
   "overview": {
     "title": "نمای کلی",
@@ -59,7 +82,17 @@
     "statsQueue": "عمق صف",
     "placeholder": "—",
     "aiScan": "اسکن ناهنجاری AI",
-    "aiScanHint": "اسپیک خطا را بررسی می‌کند و در صورت یافتن، اعلان می‌فرستد."
+    "aiScanHint": "اسپیک خطا را بررسی می‌کند و در صورت یافتن، اعلان می‌فرستد.",
+    "aiTitle": "اسکن ناهنجاری هوش مصنوعی",
+    "aiScanning": "در حال اسکن…",
+    "aiFindings": "یافته‌ها",
+    "aiNoFindings": "در آخرین اسکن ناهنجاری‌ای پیدا نشد.",
+    "seriesTitle": "روند پیام‌های ۷ روز گذشته",
+    "seriesHint": "پیام‌های ارسال‌شده در هر روز.",
+    "seriesEmpty": "هنوز داده‌ای برای نمایش نیست.",
+    "seriesValue": "{{count}} ارسال",
+    "scanError": "اسکن ناهنجاری ناموفق بود. دوباره تلاش کنید.",
+    "liveHint": "با رویدادهای زنده و هر ۳۰ ثانیه به‌روزرسانی می‌شود."
   },
   "live": {
     "title": "مانیتور زنده",
@@ -665,7 +698,10 @@
     "no": "خیر",
     "clear": "پاک کردن",
     "close": "بستن",
-    "cancel": "لغو"
+    "cancel": "لغو",
+    "dismiss": "بستن اعلان",
+    "skipToContent": "رفتن به محتوای اصلی",
+    "loadingPage": "در حال بارگذاری صفحه…"
   },
   "groups": {
     "title": "گروه‌های دستگاه",

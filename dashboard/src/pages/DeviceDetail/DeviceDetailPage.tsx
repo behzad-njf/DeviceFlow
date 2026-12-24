@@ -296,8 +296,8 @@ export function DeviceDetailPage() {
 
       {error ? <div className="auth-error">{error}</div> : null}
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('detail.commands')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('detail.commands')}</h2>
         <div className="command-grid">
           {COMMANDS.map(({ id: cmd, Icon }) => (
             <Button
@@ -335,9 +335,9 @@ export function DeviceDetailPage() {
         </div>
       </section>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 8 }}>{t('detail.securityTitle')}</h2>
-        <p className="muted-text" style={{ marginTop: 0, marginBottom: 12 }}>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('detail.securityTitle')}</h2>
+        <p className="muted-text mb-3">
           {t('detail.securityHint')}
         </p>
         <div className="security-status-grid">

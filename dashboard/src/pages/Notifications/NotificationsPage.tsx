@@ -81,8 +81,8 @@ export function NotificationsPage() {
       </header>
       {error ? <div className="auth-error">{error}</div> : null}
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('notifications.channels')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('notifications.channels')}</h2>
         <form className="auth-form" onSubmit={(e) => void onCreateChannel(e)}>
           <div className="toolbar">
             <Field label={t('notifications.type')} htmlFor="ntype">
@@ -116,7 +116,7 @@ export function NotificationsPage() {
             <Button type="submit">{t('notifications.addChannel')}</Button>
           </div>
         </form>
-        <div className="table-wrap" style={{ marginTop: 16 }}>
+        <div className="table-wrap mt-4">
           <table className="data-table">
             <thead>
               <tr>
@@ -131,7 +131,7 @@ export function NotificationsPage() {
                   <td>{c.channel_type}</td>
                   <td>{c.enabled ? 'yes' : 'no'}</td>
                   <td>
-                    <code style={{ fontSize: 12 }}>{JSON.stringify(c.config)}</code>
+                    <code className="code-inline">{JSON.stringify(c.config)}</code>
                   </td>
                 </tr>
               ))}
@@ -146,7 +146,7 @@ export function NotificationsPage() {
       </section>
 
       <section className="panel">
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('notifications.rules')}</h2>
+        <h2 className="section-title">{t('notifications.rules')}</h2>
         <form className="auth-form" onSubmit={(e) => void onCreateRule(e)}>
           <div className="toolbar">
             <Field label={t('notifications.ruleName')} htmlFor="rname">
@@ -168,7 +168,7 @@ export function NotificationsPage() {
             <Button type="submit">{t('notifications.addRule')}</Button>
           </div>
         </form>
-        <div className="table-wrap" style={{ marginTop: 16 }}>
+        <div className="table-wrap mt-4">
           <table className="data-table">
             <thead>
               <tr>

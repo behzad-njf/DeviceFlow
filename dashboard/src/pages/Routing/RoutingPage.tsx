@@ -148,14 +148,14 @@ export function RoutingPage() {
         <p>{t('routing.subtitle')}</p>
       </header>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <div className="toolbar">
           <Button type="button" variant="secondary" onClick={() => void onSuggest()}>
             {t('routing.aiSuggest')}
           </Button>
         </div>
         {suggestions.length ? (
-          <div className="table-wrap" style={{ marginTop: 12 }}>
+          <div className="table-wrap mt-3">
             <table className="data-table">
               <thead>
                 <tr>
@@ -192,8 +192,8 @@ export function RoutingPage() {
       </section>
 
       {config ? (
-        <section className="panel" style={{ marginBottom: 24 }}>
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('routing.configTitle')}</h2>
+        <section className="panel panel-spaced">
+          <h2 className="section-title">{t('routing.configTitle')}</h2>
           <form className="auth-form" onSubmit={(e) => void onSaveConfig(e)}>
             <div className="toolbar">
               <Field label={t('routing.lbStrategy')} htmlFor="lb">
@@ -319,8 +319,8 @@ export function RoutingPage() {
         </section>
       ) : null}
 
-      <section className="panel" style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('routing.createTitle')}</h2>
+      <section className="panel panel-spaced">
+        <h2 className="section-title">{t('routing.createTitle')}</h2>
         <form className="auth-form" onSubmit={(e) => void onCreateRule(e)}>
           <div className="toolbar">
             <Field label={t('routing.ruleName')} htmlFor="rname">
@@ -396,10 +396,10 @@ export function RoutingPage() {
                 <td>{rule.name}</td>
                 <td>{rule.priority}</td>
                 <td>
-                  <code style={{ fontSize: 12 }}>{JSON.stringify(rule.match)}</code>
+                  <code className="code-inline">{JSON.stringify(rule.match)}</code>
                 </td>
                 <td>
-                  <code style={{ fontSize: 12 }}>{JSON.stringify(rule.action)}</code>
+                  <code className="code-inline">{JSON.stringify(rule.action)}</code>
                 </td>
                 <td>{rule.enabled ? 'yes' : 'no'}</td>
                 <td>

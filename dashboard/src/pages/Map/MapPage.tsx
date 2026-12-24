@@ -244,7 +244,7 @@ export function MapPage() {
       </section>
 
       {points.length > 0 ? (
-        <div className="table-wrap" style={{ marginTop: 16 }}>
+        <div className="table-wrap map-table-wrap">
           <table className="data-table">
             <thead>
               <tr>
@@ -260,12 +260,13 @@ export function MapPage() {
               {points.map((p) => (
                 <tr
                   key={p.device_id}
-                  className={selectedId === p.device_id ? 'is-selected' : undefined}
+                  className={
+                    selectedId === p.device_id ? 'is-selected is-clickable' : 'is-clickable'
+                  }
                   onClick={() => {
                     setSelectedId(p.device_id)
                     mapRef.current?.setView([Number(p.lat), Number(p.lng)], 14)
                   }}
-                  style={{ cursor: 'pointer' }}
                 >
                   <td>
                     <Link to={`/devices/${p.device_id}`} onClick={(e) => e.stopPropagation()}>

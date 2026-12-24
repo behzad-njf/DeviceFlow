@@ -65,7 +65,7 @@ export function AutomationsPage() {
       </header>
       {error ? <div className="auth-error">{error}</div> : null}
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel panel-spaced">
         <form className="auth-form" onSubmit={(e) => void onCreate(e)}>
           <div className="toolbar">
             <Field label={t('automations.name')} htmlFor="aname">
@@ -107,10 +107,10 @@ export function AutomationsPage() {
               <tr key={r.id}>
                 <td>{r.name}</td>
                 <td>
-                  <code style={{ fontSize: 12 }}>{JSON.stringify(r.match)}</code>
+                  <code className="code-inline">{JSON.stringify(r.match)}</code>
                 </td>
                 <td>
-                  <code style={{ fontSize: 12 }}>{JSON.stringify(r.action)}</code>
+                  <code className="code-inline">{JSON.stringify(r.action)}</code>
                 </td>
                 <td>
                   <button
