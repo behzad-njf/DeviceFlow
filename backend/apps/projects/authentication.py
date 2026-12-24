@@ -63,9 +63,15 @@ class ApiKeyAuthentication(authentication.BaseAuthentication):
         return request.headers.get("X-API-Key") or None
 
     def _client_ip(self, request) -> str | None:
+        # X-Real-IP is set by our own nginx from $remote_addr and cannot be
+        # spoofed by the client. For X-Forwarded-For, use the last entry: nginx
+        # appends the real peer address, while earlier entries can be forged.
+        real_ip = request.META.get("HTTP_X_REAL_IP")
+        if real_ip:
+            return real_ip.strip()
         forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
         if forwarded:
-            return forwarded.split(",")[0].strip()
+            return forwarded.split(",")[-1].strip()
         return request.META.get("REMOTE_ADDR")
 
     def _ip_allowed(self, client_ip: str | None, whitelist: list) -> bool:

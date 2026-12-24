@@ -1,8 +1,10 @@
 package ir.behzaaad.deviceflow.agent.ui.battery
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -113,6 +115,18 @@ fun BatteryOptimizationScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            SectionCard(title = stringResource(R.string.battery_autostart_title)) {
+                Text(
+                    text = stringResource(R.string.battery_autostart_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedButton(
+                    onClick = { openAutostartSettings(context) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.battery_autostart_open))
+                }
+            }
 
             Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_back))
@@ -155,4 +169,83 @@ private fun openAppDetails(context: Context) {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     context.startActivity(intent)
+}
+
+/** Opens the maker's autostart page when known, otherwise the app settings page. */
+private fun openAutostartSettings(context: Context) {
+    for (component in autostartComponents()) {
+        try {
+            val intent =
+                Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            return
+        } catch (_: Exception) {
+            // Try the next known page for this maker.
+        }
+    }
+    openAppDetails(context)
+}
+
+private fun autostartComponents(): List<ComponentName> {
+    val maker = Build.MANUFACTURER.lowercase()
+    val components =
+        when {
+            listOf("xiaomi", "redmi", "poco").any { maker.contains(it) } ->
+                listOf(
+                    ComponentName(
+                        "com.miui.securitycenter",
+                        "com.miui.permcenter.autostart.AutoStartManagementActivity",
+                    ),
+                )
+            listOf("huawei", "honor").any { maker.contains(it) } ->
+                listOf(
+                    ComponentName(
+                        "com.huawei.systemmanager",
+                        "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+                    ),
+                    ComponentName(
+                        "com.huawei.systemmanager",
+                        "com.huawei.systemmanager.optimize.process.ProtectActivity",
+                    ),
+                )
+            maker.contains("samsung") ->
+                listOf(
+                    ComponentName(
+                        "com.samsung.android.lool",
+                        "com.samsung.android.sm.battery.ui.BatteryActivity",
+                    ),
+                    ComponentName(
+                        "com.samsung.android.lool",
+                        "com.samsung.android.sm.ui.battery.BatteryActivity",
+                    ),
+                )
+            listOf("oppo", "realme", "oneplus").any { maker.contains(it) } ->
+                listOf(
+                    ComponentName(
+                        "com.coloros.safecenter",
+                        "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+                    ),
+                    ComponentName(
+                        "com.coloros.safecenter",
+                        "com.coloros.safecenter.startupapp.StartupAppListActivity",
+                    ),
+                    ComponentName(
+                        "com.oppo.safe",
+                        "com.oppo.safe.permission.startup.StartupAppListActivity",
+                    ),
+                )
+            listOf("vivo", "iqoo").any { maker.contains(it) } ->
+                listOf(
+                    ComponentName(
+                        "com.vivo.permissionmanager",
+                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+                    ),
+                    ComponentName(
+                        "com.iqoo.secure",
+                        "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
+                    ),
+                )
+            else -> emptyList()
+        }
+    return components
 }

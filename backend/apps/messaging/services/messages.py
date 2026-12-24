@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.db import models, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.devices.models import Device, DeviceEvent, SimSlot
@@ -15,6 +16,7 @@ from apps.routing.services import throttle
 
 
 RETRY_BACKOFF_SECONDS = [30, 60, 300, 600, 1800]
+SENDING_STALE_SECONDS = 120
 
 
 class MessageService:
@@ -307,13 +309,22 @@ class MessageService:
 
     @staticmethod
     def pending_for_device(device: Device, limit: int = 20) -> list[Message]:
+        now = timezone.now()
+        stale_sending_before = now - timedelta(seconds=SENDING_STALE_SECONDS)
         return list(
-            Message.objects.filter(
-                device=device,
-                status__in=[
-                    Message.Status.ASSIGNED,
-                    Message.Status.RETRYING,
-                ],
+            Message.objects.filter(device=device)
+            .filter(
+                Q(status=Message.Status.ASSIGNED)
+                | Q(
+                    status=Message.Status.RETRYING,
+                    next_retry_at__lte=now,
+                )
+                | Q(status=Message.Status.RETRYING, next_retry_at__isnull=True)
+                # Recover messages stuck in "sending" after an agent/network drop.
+                | Q(
+                    status=Message.Status.SENDING,
+                    updated_at__lte=stale_sending_before,
+                )
             )
             .select_related("sim_slot")
             .order_by("priority", "created_at")[:limit]
@@ -384,8 +395,22 @@ class MessageService:
                     type=f"sms.{status}",
                     payload={"message_id": str(message.id), "to": message.to_number},
                 )
-            from apps.routing.services.ha import maybe_failover_on_failure
+            if message.sent_at is not None:
+                # Delivery failed after the SMS left the phone. Do not resend
+                # automatically: the handset may already have the message.
+                message.save()
+                from apps.realtime.events import publish_message_updated
 
+                publish_message_updated(message)
+                return message
+            from apps.routing.services.ha import (
+                maybe_failover_on_failure,
+                maybe_sim_failover_on_failure,
+            )
+
+            sim_rerouted = maybe_sim_failover_on_failure(message)
+            if sim_rerouted is not None:
+                return sim_rerouted
             rerouted = maybe_failover_on_failure(message)
             if rerouted is not None:
                 return rerouted
@@ -446,9 +471,14 @@ class MessageService:
                 mode=message.mode,
                 project=message.project,
             )
-            if result.device is not None:
-                message.device = result.device
-                message.sim_slot = result.sim_slot
+            if result.device is None:
+                # No healthy device right now; try again shortly instead of
+                # assigning to the old/empty device.
+                message.next_retry_at = timezone.now() + timedelta(seconds=30)
+                message.save(update_fields=["next_retry_at", "updated_at"])
+                continue
+            message.device = result.device
+            message.sim_slot = result.sim_slot
             message.status = Message.Status.ASSIGNED
             message.next_retry_at = None
             message.save(
@@ -460,6 +490,9 @@ class MessageService:
                     "updated_at",
                 ]
             )
+            from apps.realtime.events import publish_message_updated
+
+            publish_message_updated(message)
             count += 1
         return count
 
@@ -554,6 +587,17 @@ class MessageService:
             device=device,
             type="sms.inbound",
             payload={"inbound_id": str(inbound.id), "from": from_number},
+        )
+        from apps.realtime.broadcast import broadcast_tenant
+
+        broadcast_tenant(
+            device.tenant_id,
+            "inbound.created",
+            {
+                "id": str(inbound.id),
+                "device_id": str(device.id),
+                "from_number": from_number,
+            },
         )
         upsert_contact(tenant=device.tenant, phone_number=from_number)
         touch_conversation(

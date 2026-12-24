@@ -105,6 +105,7 @@ class ProjectWebhookDetailView(APIView):
 class WebhookDeliveryListView(APIView):
     permission_classes = [RequirePermission]
     required_permission = "webhooks.read"
+    serializer_class = WebhookDeliverySerializer
 
     def get(self, request):
         qs = WebhookDelivery.objects.filter(
@@ -122,6 +123,7 @@ class WebhookDeliveryListView(APIView):
 class WebhookDeliveryRedeliverView(APIView):
     permission_classes = [RequirePermission]
     required_permission = "webhooks.write"
+    serializer_class = WebhookDeliverySerializer
 
     def post(self, request, delivery_id):
         delivery = (

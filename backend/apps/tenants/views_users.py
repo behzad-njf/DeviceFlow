@@ -20,6 +20,7 @@ from apps.tenants.services_invites import accept_invite, create_invite
 class MembershipListView(APIView):
     permission_classes = [RequirePermission]
     required_permission = "users.read"
+    serializer_class = MembershipSerializer
 
     def get(self, request):
         qs = Membership.objects.filter(tenant=request.tenant).select_related("user")
@@ -29,6 +30,7 @@ class MembershipListView(APIView):
 class MembershipDetailView(APIView):
     permission_classes = [RequirePermission]
     required_permission = "users.manage"
+    serializer_class = MembershipSerializer
 
     def patch(self, request, membership_id):
         membership = (
@@ -67,6 +69,7 @@ class MembershipDetailView(APIView):
 class UserInviteView(APIView):
     permission_classes = [RequirePermission]
     required_permission = "users.invite"
+    serializer_class = InviteSerializer
 
     def get(self, request):
         qs = TenantInvite.objects.filter(tenant=request.tenant)[:100]

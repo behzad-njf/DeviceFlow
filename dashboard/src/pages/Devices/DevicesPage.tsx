@@ -11,6 +11,7 @@ import {
 import { Button, Field, TextInput } from '../../shared/ui/Form'
 import { useAuthStore } from '../../features/auth/authStore'
 import { displayDeviceStatus } from '../../shared/lib/deviceStatus'
+import { useLiveEvents } from '../../shared/ws/useLiveEvents'
 
 export function DevicesPage() {
   const { t } = useTranslation()
@@ -33,9 +34,13 @@ export function DevicesPage() {
     })
     const id = window.setInterval(() => {
       void refresh().catch(() => undefined)
-    }, 15_000)
+    }, 30_000)
     return () => window.clearInterval(id)
   }, [refresh, t])
+
+  useLiveEvents(['device.updated', 'device.health'], () => {
+    void refresh().catch(() => undefined)
+  })
 
   async function onPair() {
     if (!token) return

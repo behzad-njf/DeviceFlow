@@ -13,9 +13,11 @@ export type Message = {
   sim_slot_index: number | null
   retry_count: number
   latency_ms: number | null
+  error_code: string
   error_message: string
   created_at: string
   sent_at: string | null
+  delivered_at: string | null
 }
 
 export type InboundMessage = {

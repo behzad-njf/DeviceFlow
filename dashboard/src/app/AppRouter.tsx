@@ -1,29 +1,80 @@
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import { LoginPage } from '../pages/Login/LoginPage'
-import { OverviewPage } from '../pages/Overview/OverviewPage'
-import { DevicesPage } from '../pages/Devices/DevicesPage'
-import { MessagesPage } from '../pages/Messages/MessagesPage'
-import { ProjectsPage } from '../pages/Projects/ProjectsPage'
-import { LiveMonitorPage } from '../pages/LiveMonitor/LiveMonitorPage'
-import { DeviceDetailPage } from '../pages/DeviceDetail/DeviceDetailPage'
-import { QueuesPage } from '../pages/Queues/QueuesPage'
-import { RoutingPage } from '../pages/Routing/RoutingPage'
-import { ApiKeysPage } from '../pages/ApiKeys/ApiKeysPage'
-import { WebhooksPage } from '../pages/Webhooks/WebhooksPage'
-import { TemplatesPage } from '../pages/Templates/TemplatesPage'
-import { PlaygroundPage } from '../pages/Playground/PlaygroundPage'
-import { InboxPage } from '../pages/Inbox/InboxPage'
-import { ContactsPage } from '../pages/Contacts/ContactsPage'
-import { BulkPage } from '../pages/Bulk/BulkPage'
-import { UsersPage } from '../pages/Users/UsersPage'
-import { AuditPage } from '../pages/Audit/AuditPage'
-import { AnalyticsPage } from '../pages/Analytics/AnalyticsPage'
-import { MapPage } from '../pages/Map/MapPage'
-import { PluginsPage } from '../pages/Plugins/PluginsPage'
-import { NotificationsPage } from '../pages/Notifications/NotificationsPage'
-import { AutomationsPage } from '../pages/Automations/AutomationsPage'
+
+const OverviewPage = lazy(() =>
+  import('../pages/Overview/OverviewPage').then((m) => ({ default: m.OverviewPage })),
+)
+const DevicesPage = lazy(() =>
+  import('../pages/Devices/DevicesPage').then((m) => ({ default: m.DevicesPage })),
+)
+const GroupsPage = lazy(() =>
+  import('../pages/Groups/GroupsPage').then((m) => ({ default: m.GroupsPage })),
+)
+const MessagesPage = lazy(() =>
+  import('../pages/Messages/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+)
+const ProjectsPage = lazy(() =>
+  import('../pages/Projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
+)
+const LiveMonitorPage = lazy(() =>
+  import('../pages/LiveMonitor/LiveMonitorPage').then((m) => ({ default: m.LiveMonitorPage })),
+)
+const DeviceDetailPage = lazy(() =>
+  import('../pages/DeviceDetail/DeviceDetailPage').then((m) => ({ default: m.DeviceDetailPage })),
+)
+const QueuesPage = lazy(() =>
+  import('../pages/Queues/QueuesPage').then((m) => ({ default: m.QueuesPage })),
+)
+const RoutingPage = lazy(() =>
+  import('../pages/Routing/RoutingPage').then((m) => ({ default: m.RoutingPage })),
+)
+const ApiKeysPage = lazy(() =>
+  import('../pages/ApiKeys/ApiKeysPage').then((m) => ({ default: m.ApiKeysPage })),
+)
+const WebhooksPage = lazy(() =>
+  import('../pages/Webhooks/WebhooksPage').then((m) => ({ default: m.WebhooksPage })),
+)
+const TemplatesPage = lazy(() =>
+  import('../pages/Templates/TemplatesPage').then((m) => ({ default: m.TemplatesPage })),
+)
+const PlaygroundPage = lazy(() =>
+  import('../pages/Playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })),
+)
+const InboxPage = lazy(() =>
+  import('../pages/Inbox/InboxPage').then((m) => ({ default: m.InboxPage })),
+)
+const ContactsPage = lazy(() =>
+  import('../pages/Contacts/ContactsPage').then((m) => ({ default: m.ContactsPage })),
+)
+const BulkPage = lazy(() =>
+  import('../pages/Bulk/BulkPage').then((m) => ({ default: m.BulkPage })),
+)
+const UsersPage = lazy(() =>
+  import('../pages/Users/UsersPage').then((m) => ({ default: m.UsersPage })),
+)
+const AuditPage = lazy(() =>
+  import('../pages/Audit/AuditPage').then((m) => ({ default: m.AuditPage })),
+)
+const AnalyticsPage = lazy(() =>
+  import('../pages/Analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
+)
+const MapPage = lazy(() =>
+  import('../pages/Map/MapPage').then((m) => ({ default: m.MapPage })),
+)
+const PluginsPage = lazy(() =>
+  import('../pages/Plugins/PluginsPage').then((m) => ({ default: m.PluginsPage })),
+)
+const NotificationsPage = lazy(() =>
+  import('../pages/Notifications/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+)
+const AutomationsPage = lazy(() =>
+  import('../pages/Automations/AutomationsPage').then((m) => ({ default: m.AutomationsPage })),
+)
 
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 
@@ -41,6 +92,7 @@ export function AppRouter() {
             <Route path="map" element={<MapPage />} />
             <Route path="devices" element={<DevicesPage />} />
             <Route path="devices/:id" element={<DeviceDetailPage />} />
+            <Route path="groups" element={<GroupsPage />} />
             <Route path="queues" element={<QueuesPage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="bulk" element={<BulkPage />} />

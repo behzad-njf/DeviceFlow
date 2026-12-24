@@ -5,9 +5,15 @@ from rest_framework.views import APIView
 
 from apps.common.permissions import RequirePermission
 from apps.devices.authentication import DeviceTokenAuthentication
-from apps.devices.models import AgentRelease, Device, DeviceCommand, DeviceEvent
+from apps.devices.models import AgentRelease, Device, DeviceCommand, DeviceEvent, DeviceGroup
 from apps.devices.services.commands import CommandService
-from apps.devices.services.ota import enqueue_ota, latest_release, sha256_file
+from apps.devices.services.groups import GroupActionError, run_group_action
+from apps.devices.services.ota import (
+    enqueue_ota,
+    latest_release,
+    serialize_release,
+    sha256_file,
+)
 from apps.devices.services.pairing import DeviceService
 from apps.messaging.services.messages import MessageService
 from apps.realtime.events import queue_summary_for_device
@@ -406,22 +412,16 @@ class AgentReleaseListCreateView(APIView):
     def get(self, request):
         from django.db.models import Q
 
-        qs = AgentRelease.objects.filter(
-            Q(tenant=request.tenant) | Q(tenant__isnull=True)
-        ).order_by("-created_at")[:50]
-        results = [
-            {
-                "id": str(r.id),
-                "version": r.version,
-                "changelog": r.changelog,
-                "checksum_sha256": r.checksum_sha256,
-                "download_url": r.resolved_download_url(request),
-                "is_active": r.is_active,
-                "created_at": r.created_at,
-            }
-            for r in qs
-        ]
-        return Response({"results": results})
+        qs = (
+            AgentRelease.objects.filter(
+                Q(tenant=request.tenant) | Q(tenant__isnull=True)
+            )
+            .prefetch_related("target_devices")
+            .order_by("-created_at")[:50]
+        )
+        return Response(
+            {"results": [serialize_release(release, request) for release in qs]}
+        )
 
     def post(self, request):
         version = (request.data.get("version") or "").strip()
@@ -430,12 +430,25 @@ class AgentReleaseListCreateView(APIView):
                 {"error": {"code": "BAD_REQUEST", "message": "version required", "details": None}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        rollout_percent = _parse_rollout_percent(request.data.get("rollout_percent", 100))
+        if rollout_percent is None:
+            return Response(
+                {
+                    "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "rollout_percent must be 0-100",
+                        "details": None,
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         release = AgentRelease(
             tenant=request.tenant,
             version=version,
             changelog=request.data.get("changelog") or "",
             download_url=request.data.get("download_url") or "",
             is_active=bool(request.data.get("is_active", True)),
+            rollout_percent=rollout_percent,
         )
         apk = request.FILES.get("apk")
         if apk:
@@ -450,15 +463,74 @@ class AgentReleaseListCreateView(APIView):
         if request.data.get("checksum_sha256"):
             release.checksum_sha256 = request.data["checksum_sha256"]
             release.save(update_fields=["checksum_sha256"])
+        if "target_device_ids" in request.data:
+            _set_target_devices(release, request.tenant, request.data.get("target_device_ids"))
+        release.refresh_from_db()
         return Response(
-            {
-                "id": str(release.id),
-                "version": release.version,
-                "download_url": release.resolved_download_url(request),
-                "checksum_sha256": release.checksum_sha256,
-            },
+            serialize_release(release, request),
             status=status.HTTP_201_CREATED,
         )
+
+
+class AgentReleaseDetailView(APIView):
+    permission_classes = [RequirePermission]
+
+    def get_permissions(self):
+        self.required_permission = (
+            "devices.write" if self.request.method == "PATCH" else "devices.read"
+        )
+        return super().get_permissions()
+
+    def _get(self, request, release_id):
+        from django.db.models import Q
+
+        return (
+            AgentRelease.objects.filter(
+                Q(tenant=request.tenant) | Q(tenant__isnull=True), id=release_id
+            )
+            .prefetch_related("target_devices")
+            .first()
+        )
+
+    def get(self, request, release_id):
+        release = self._get(request, release_id)
+        if not release:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Release not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(serialize_release(release, request))
+
+    def patch(self, request, release_id):
+        release = self._get(request, release_id)
+        if not release:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Release not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if "is_active" in request.data:
+            release.is_active = bool(request.data.get("is_active"))
+        if "rollout_percent" in request.data:
+            rollout_percent = _parse_rollout_percent(request.data.get("rollout_percent"))
+            if rollout_percent is None:
+                return Response(
+                    {
+                        "error": {
+                            "code": "BAD_REQUEST",
+                            "message": "rollout_percent must be 0-100",
+                            "details": None,
+                        }
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            release.rollout_percent = rollout_percent
+        if "changelog" in request.data:
+            release.changelog = request.data.get("changelog") or ""
+        release.save()
+        if "target_device_ids" in request.data:
+            _set_target_devices(release, request.tenant, request.data.get("target_device_ids"))
+        release.refresh_from_db()
+        return Response(serialize_release(release, request))
 
 
 class DeviceOtaPushView(APIView):
@@ -474,7 +546,11 @@ class DeviceOtaPushView(APIView):
             )
         release_id = request.data.get("release_id")
         if release_id:
-            release = AgentRelease.objects.filter(id=release_id).first()
+            from django.db.models import Q
+
+            release = AgentRelease.objects.filter(
+                Q(tenant=request.tenant) | Q(tenant__isnull=True), id=release_id
+            ).first()
         else:
             release = latest_release(tenant=request.tenant)
         if release is None:
@@ -498,7 +574,7 @@ class AgentOtaCheckView(APIView):
                 {"error": {"code": "UNAUTHORIZED", "message": "Device auth required", "details": None}},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-        release = latest_release(tenant=request.device.tenant)
+        release = latest_release(tenant=request.device.tenant, device=request.device)
         if release is None:
             return Response({"update_available": False})
         current = request.device.agent_version or ""
@@ -513,4 +589,195 @@ class AgentOtaCheckView(APIView):
                 "changelog": release.changelog,
             }
         )
+
+
+def _serialize_group(group: DeviceGroup) -> dict:
+    devices = list(group.devices.all())
+    return {
+        "id": str(group.id),
+        "name": group.name,
+        "device_ids": [str(d.id) for d in devices],
+        "device_count": len(devices),
+        "created_at": group.created_at,
+    }
+
+
+def _set_group_devices(group: DeviceGroup, ids) -> None:
+    from django.core.exceptions import ValidationError
+
+    if not isinstance(ids, (list, tuple)):
+        ids = []
+    try:
+        devices = list(Device.objects.filter(tenant=group.tenant, id__in=ids))
+    except (ValidationError, ValueError, TypeError):
+        devices = []
+    group.devices.set(devices)
+
+
+class DeviceGroupListView(APIView):
+    permission_classes = [RequirePermission]
+
+    def get_permissions(self):
+        self.required_permission = (
+            "devices.write" if self.request.method == "POST" else "devices.read"
+        )
+        return super().get_permissions()
+
+    def get(self, request):
+        qs = DeviceGroup.objects.filter(tenant=request.tenant).prefetch_related("devices")
+        return Response({"results": [_serialize_group(g) for g in qs]})
+
+    def post(self, request):
+        name = (request.data.get("name") or "").strip()
+        if not name:
+            return Response(
+                {"error": {"code": "BAD_REQUEST", "message": "name required", "details": None}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if DeviceGroup.objects.filter(tenant=request.tenant, name=name).exists():
+            return Response(
+                {
+                    "error": {
+                        "code": "GROUP_EXISTS",
+                        "message": "A group with this name already exists",
+                        "details": None,
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        group = DeviceGroup.objects.create(tenant=request.tenant, name=name)
+        _set_group_devices(group, request.data.get("device_ids"))
+        return Response(_serialize_group(group), status=status.HTTP_201_CREATED)
+
+
+class DeviceGroupDetailView(APIView):
+    permission_classes = [RequirePermission]
+
+    def get_permissions(self):
+        self.required_permission = (
+            "devices.write"
+            if self.request.method in {"PATCH", "DELETE"}
+            else "devices.read"
+        )
+        return super().get_permissions()
+
+    def _get(self, request, group_id):
+        return (
+            DeviceGroup.objects.filter(tenant=request.tenant, id=group_id)
+            .prefetch_related("devices")
+            .first()
+        )
+
+    def get(self, request, group_id):
+        group = self._get(request, group_id)
+        if not group:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Group not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(_serialize_group(group))
+
+    def patch(self, request, group_id):
+        group = self._get(request, group_id)
+        if not group:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Group not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if "name" in request.data:
+            name = (request.data.get("name") or "").strip()
+            if not name:
+                return Response(
+                    {
+                        "error": {
+                            "code": "BAD_REQUEST",
+                            "message": "name required",
+                            "details": None,
+                        }
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            duplicate = (
+                DeviceGroup.objects.filter(tenant=request.tenant, name=name)
+                .exclude(id=group.id)
+                .exists()
+            )
+            if duplicate:
+                return Response(
+                    {
+                        "error": {
+                            "code": "GROUP_EXISTS",
+                            "message": "A group with this name already exists",
+                            "details": None,
+                        }
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            group.name = name
+            group.save(update_fields=["name", "updated_at"])
+        if "device_ids" in request.data:
+            _set_group_devices(group, request.data.get("device_ids"))
+        return Response(_serialize_group(group))
+
+    def delete(self, request, group_id):
+        group = self._get(request, group_id)
+        if not group:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Group not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        group.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeviceGroupActionView(APIView):
+    permission_classes = [RequirePermission]
+    required_permission = "devices.command"
+
+    def post(self, request, group_id):
+        group = DeviceGroup.objects.filter(tenant=request.tenant, id=group_id).first()
+        if not group:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Group not found", "details": None}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        action = (request.data.get("action") or "").strip()
+        params = request.data.get("params") or {}
+        user = request.user if getattr(request.user, "is_authenticated", False) else None
+        try:
+            result = run_group_action(
+                group=group,
+                action=action,
+                params=params,
+                user=user,
+                request=request,
+            )
+        except GroupActionError as exc:
+            return Response(
+                {"error": {"code": exc.code, "message": exc.message, "details": None}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(result)
+
+
+def _parse_rollout_percent(raw) -> int | None:
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return None
+    if value < 0 or value > 100:
+        return None
+    return value
+
+
+def _set_target_devices(release, tenant, ids) -> None:
+    from django.core.exceptions import ValidationError
+
+    if not isinstance(ids, (list, tuple)):
+        ids = []
+    try:
+        devices = list(Device.objects.filter(tenant=tenant, id__in=ids))
+    except (ValidationError, ValueError, TypeError):
+        devices = []
+    release.target_devices.set(devices)
 

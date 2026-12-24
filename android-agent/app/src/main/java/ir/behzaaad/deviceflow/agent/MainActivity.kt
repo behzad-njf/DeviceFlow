@@ -82,7 +82,9 @@ class MainActivity : ComponentActivity() {
                     val canRequestPermissions = !showPermissionsIntro
 
                     fun refreshLockState() {
-                        locked = prefs.uiLocked && prefs.passcodeSet
+                        val next = prefs.uiLocked && prefs.passcodeSet
+                        // Only change Compose state when it differs, to avoid recomposing every tick.
+                        if (locked != next) locked = next
                     }
 
                     DisposableEffect(lifecycleOwner) {

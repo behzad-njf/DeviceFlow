@@ -140,9 +140,11 @@ class AgentConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def _device_from_token(self, token: str):
-        try:
-            return Device.objects.select_related("tenant").get(
-                device_token_hash=hash_secret(token)
-            )
-        except Device.DoesNotExist:
+        device = (
+            Device.objects.select_related("tenant")
+            .filter(device_token_hash=hash_secret(token))
+            .first()
+        )
+        if device is None or device.status == Device.Status.DISABLED:
             return None
+        return device

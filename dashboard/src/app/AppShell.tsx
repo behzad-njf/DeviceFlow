@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../features/auth/authStore'
@@ -90,6 +90,7 @@ export function AppShell() {
           <NavLink to="/analytics">{t('nav.analytics')}</NavLink>
           <NavLink to="/map">{t('nav.map')}</NavLink>
           <NavLink to="/devices">{t('nav.devices')}</NavLink>
+          <NavLink to="/groups">{t('nav.groups')}</NavLink>
           <NavLink to="/queues">{t('nav.queues')}</NavLink>
           <NavLink to="/messages">{t('nav.messages')}</NavLink>
           <NavLink to="/bulk">{t('nav.bulk')}</NavLink>
@@ -160,7 +161,9 @@ export function AppShell() {
           </div>
         ) : null}
         <main className="shell-content">
-          <Outlet />
+          <Suspense fallback={<div style={{ padding: 24 }}>{t('common.loading')}</div>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

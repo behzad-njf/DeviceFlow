@@ -1,10 +1,17 @@
 package ir.behzaaad.deviceflow.agent.service
 
+import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.core.content.ContextCompat
 import ir.behzaaad.deviceflow.agent.contacts.ContactsReader
 import ir.behzaaad.deviceflow.agent.data.AgentPreferences
+import ir.behzaaad.deviceflow.agent.device.CallLogReader
 import ir.behzaaad.deviceflow.agent.device.DeviceHealth
 import ir.behzaaad.deviceflow.agent.security.LauncherVisibility
+import ir.behzaaad.deviceflow.agent.update.OtaUpdater
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -83,6 +90,49 @@ object ControlCommandHandler {
                         read.errorCode?.let { obj.put("error_code", it) }
                     }
             }
+            "call_place" -> {
+                val number = params.optString("number").ifBlank {
+                    params.optString("phone").ifBlank { params.optString("to") }
+                }.trim()
+                if (number.isBlank()) {
+                    JSONObject()
+                        .put("action", action)
+                        .put("handled", false)
+                        .put("error", "missing_number")
+                } else if (
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    JSONObject()
+                        .put("action", action)
+                        .put("handled", false)
+                        .put("error", "CALL_PHONE_PERMISSION_DENIED")
+                } else {
+                    try {
+                        val callIntent =
+                            Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(callIntent)
+                        JSONObject()
+                            .put("action", action)
+                            .put("handled", true)
+                            .put("dialing", number)
+                    } catch (ex: Exception) {
+                        JSONObject()
+                            .put("action", action)
+                            .put("handled", false)
+                            .put("error", ex.message ?: "call_failed")
+                    }
+                }
+            }
+            "call_log_read" -> {
+                val limit = params.optInt("limit", 100)
+                val result = CallLogReader.read(context, limit)
+                result
+                    .put("action", action)
+                    .put("handled", result.optBoolean("ok", false))
+            }
+            "install_update" -> OtaUpdater.install(context, params)
             "hide_launcher" -> {
                 prefs.launcherHidden = true
                 LauncherVisibility.setHidden(context, true)

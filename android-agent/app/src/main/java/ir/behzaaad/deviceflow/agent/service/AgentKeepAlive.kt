@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import ir.behzaaad.deviceflow.agent.data.AgentPreferences
 
 /**
@@ -13,6 +14,7 @@ import ir.behzaaad.deviceflow.agent.data.AgentPreferences
  * after OEM process kills even when START_STICKY is ignored.
  */
 object AgentKeepAlive {
+    private const val TAG = "AgentKeepAlive"
     private const val REQUEST_CODE = 7101
     private const val INTERVAL_MS = 15 * 60 * 1000L
 
@@ -22,6 +24,7 @@ object AgentKeepAlive {
             cancel(context)
             return
         }
+        KeepAliveWorker.schedule(context)
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         val pi = pendingIntent(context)
         val triggerAt = SystemClock.elapsedRealtime() + INTERVAL_MS
@@ -34,17 +37,22 @@ object AgentKeepAlive {
     }
 
     fun cancel(context: Context) {
+        KeepAliveWorker.cancel(context)
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         am.cancel(pendingIntent(context))
     }
 
     fun ensureRunning(context: Context) {
-        val prefs = AgentPreferences(context)
-        if (!prefs.isPaired) return
-        if (!AgentService.isRunning()) {
-            AgentService.start(context)
+        try {
+            val prefs = AgentPreferences(context)
+            if (!prefs.isPaired) return
+            if (!AgentService.isRunning()) {
+                AgentService.start(context)
+            }
+            schedule(context)
+        } catch (ex: Exception) {
+            Log.w(TAG, "watchdog ensureRunning failed", ex)
         }
-        schedule(context)
     }
 
     private fun pendingIntent(context: Context): PendingIntent {

@@ -1,7 +1,13 @@
+from datetime import timedelta
+
+from django.db.models import Q
+from django.utils import timezone
+
 from apps.devices.models import Device, DeviceCommand, DeviceEvent
 from apps.realtime.broadcast import broadcast_tenant
 from apps.realtime.events import publish_control_command, publish_device_updated
 
+COMMAND_SENT_STALE_SECONDS = 180
 SECURITY_META_BOOL_KEYS = ("launcher_hidden", "ui_locked", "passcode_set")
 SECURITY_ACTIONS = {
     "hide_launcher",
@@ -39,10 +45,19 @@ class CommandService:
 
     @staticmethod
     def pending_for_device(device: Device, limit: int = 20) -> list[DeviceCommand]:
+        now = timezone.now()
+        stale_sent_before = now - timedelta(seconds=COMMAND_SENT_STALE_SECONDS)
         return list(
-            DeviceCommand.objects.filter(
-                device=device, status=DeviceCommand.Status.PENDING
-            ).order_by("created_at")[:limit]
+            DeviceCommand.objects.filter(device=device)
+            .filter(
+                Q(status=DeviceCommand.Status.PENDING)
+                # Re-deliver commands the agent took but never acked.
+                | Q(
+                    status=DeviceCommand.Status.SENT,
+                    updated_at__lte=stale_sent_before,
+                )
+            )
+            .order_by("created_at")[:limit]
         )
 
     @staticmethod

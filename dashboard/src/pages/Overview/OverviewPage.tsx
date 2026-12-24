@@ -4,6 +4,7 @@ import { fetchAnalyticsOverview, type AnalyticsOverview } from '../../shared/api
 import { scanAnomalies, type AnomalyFinding } from '../../shared/api/ai'
 import { Button } from '../../shared/ui/Form'
 import { useAuthStore } from '../../features/auth/authStore'
+import { useLiveEvents } from '../../shared/ws/useLiveEvents'
 
 export function OverviewPage() {
   const { t } = useTranslation()
@@ -21,7 +22,15 @@ export function OverviewPage() {
 
   useEffect(() => {
     void refresh().catch(() => undefined)
+    const id = window.setInterval(() => {
+      void refresh().catch(() => undefined)
+    }, 30_000)
+    return () => window.clearInterval(id)
   }, [refresh])
+
+  useLiveEvents(['device.updated', 'device.health', 'message.updated', 'queue.updated'], () => {
+    void refresh().catch(() => undefined)
+  })
 
   async function onScan() {
     if (!token) return

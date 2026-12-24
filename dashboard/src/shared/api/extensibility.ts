@@ -46,6 +46,8 @@ export type AgentRelease = {
   checksum_sha256: string
   download_url: string
   is_active: boolean
+  rollout_percent: number
+  target_device_ids: string[]
   created_at: string
 }
 
@@ -140,9 +142,32 @@ export function listAgentReleases(token: string) {
 
 export function createAgentRelease(
   token: string,
-  body: { version: string; download_url?: string; changelog?: string },
+  body: {
+    version: string
+    download_url?: string
+    changelog?: string
+    rollout_percent?: number
+    target_device_ids?: string[]
+  },
 ) {
   return apiRequest<AgentRelease>('/agent/releases/', { method: 'POST', token, body })
+}
+
+export function updateAgentRelease(
+  token: string,
+  releaseId: string,
+  body: Partial<{
+    is_active: boolean
+    rollout_percent: number
+    target_device_ids: string[]
+    changelog: string
+  }>,
+) {
+  return apiRequest<AgentRelease>(`/agent/releases/${releaseId}/`, {
+    method: 'PATCH',
+    token,
+    body,
+  })
 }
 
 export function pushOta(token: string, deviceId: string, releaseId?: string) {

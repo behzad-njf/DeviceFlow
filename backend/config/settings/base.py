@@ -224,6 +224,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "messaging.promote_scheduled",
         "schedule": 15.0,
     },
+    "webhooks-retry-due-deliveries": {
+        "task": "webhooks.retry_due_deliveries",
+        "schedule": 30.0,
+    },
+    "common-prune-old-data": {
+        "task": "common.prune_old_data",
+        "schedule": 86400.0,
+    },
 }
 
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
@@ -242,3 +250,10 @@ CHANNEL_LAYERS = {
 }
 
 DEVICE_OFFLINE_AFTER_SECONDS = env.int("DEVICE_OFFLINE_AFTER_SECONDS", default=45)
+
+# Data retention limits (days) for the daily prune task.
+RETENTION_AUDIT_DAYS = env.int("RETENTION_AUDIT_DAYS", default=90)
+RETENTION_MESSAGE_DAYS = env.int("RETENTION_MESSAGE_DAYS", default=90)
+RETENTION_IDEMPOTENCY_DAYS = env.int("RETENTION_IDEMPOTENCY_DAYS", default=7)
+RETENTION_WEBHOOK_DAYS = env.int("RETENTION_WEBHOOK_DAYS", default=30)
+RETENTION_DEVICE_EVENT_DAYS = env.int("RETENTION_DEVICE_EVENT_DAYS", default=30)

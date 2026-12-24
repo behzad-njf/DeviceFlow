@@ -3,6 +3,10 @@ import { useAuthStore } from '../../features/auth/authStore'
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '/api/v1'
 
+// BrowserRouter base (for example "/app" in production, "" locally).
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+const LOGIN_PATH = `${BASE_PATH}/login`
+
 export class ApiError extends Error {
   code: string
   status: number
@@ -29,10 +33,18 @@ type RequestOptions = {
 let refreshInFlight: Promise<string | null> | null = null
 
 function redirectToLogin() {
-  const path = window.location.pathname + window.location.search
-  if (path.startsWith('/login')) return
-  const next = path && path !== '/' ? `?next=${encodeURIComponent(path)}` : ''
-  window.location.assign(`/login${next}`)
+  const { pathname, search } = window.location
+  if (pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`)) return
+  // next must be relative to the router basename, not to the site root.
+  const relative =
+    BASE_PATH && pathname.startsWith(`${BASE_PATH}/`)
+      ? pathname.slice(BASE_PATH.length)
+      : pathname || '/'
+  const next =
+    relative && relative !== '/'
+      ? `?next=${encodeURIComponent(relative + search)}`
+      : ''
+  window.location.assign(`${LOGIN_PATH}${next}`)
 }
 
 function forceLogout() {

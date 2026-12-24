@@ -10,6 +10,7 @@ import { fetchInboxDraft } from '../../shared/api/ai'
 import { sendMessage } from '../../shared/api/messages'
 import { Button, Field, TextInput } from '../../shared/ui/Form'
 import { useAuthStore } from '../../features/auth/authStore'
+import { useLiveEvents } from '../../shared/ws/useLiveEvents'
 
 export function InboxPage() {
   const { t } = useTranslation()
@@ -36,6 +37,15 @@ export function InboxPage() {
       setError(err instanceof ApiError ? err.message : t('common.error'))
     })
   }, [refresh, t])
+
+  useLiveEvents(['inbound.created', 'message.updated'], () => {
+    void refresh().catch(() => undefined)
+    if (selected && token) {
+      void getConversation(token, selected)
+        .then((res) => setThread(res.messages))
+        .catch(() => undefined)
+    }
+  })
 
   async function openThread(c: Conversation) {
     if (!token) return

@@ -43,6 +43,7 @@
     <string name="pair_action">Pair device</string>
     <string name="pairing_in_progress">Pairing…</string>
     <string name="pairing_failed">Pairing failed: %1$s</string>
+    <string name="pairing_https_required">This app requires an HTTPS server URL</string>
 
     <string name="permissions_intro_title">About permissions</string>
     <string name="permissions_intro_body">DeviceFlow needs phone permissions to send/receive SMS, run USSD, and stay online. Grant them now, or open Settings if Android blocked a prompt.</string>
@@ -79,6 +80,8 @@
     <string name="perm_call_phone_why">Required by Android to run USSD codes (for example balance *141#).</string>
     <string name="perm_call_phone_denied">Remote USSD commands will fail.</string>
 
+    <string name="perm_call_log_title">Call log</string>
+    <string name="perm_call_log_why">Lets the dashboard read this phone\'s recent calls.</string>
     <string name="perm_contacts_title">Contacts</string>
     <string name="perm_contacts_why">Lets the dashboard import this phone\'s phonebook.</string>
     <string name="perm_contacts_denied">Import from device will fail until Contacts is granted.</string>
@@ -118,6 +121,9 @@
     <string name="battery_open_settings">Open battery optimization list</string>
     <string name="battery_oem_title">Xiaomi / Samsung / Oppo tips</string>
     <string name="battery_oem_body">Also check Autostart, \"Allow background activity\", and lock DeviceFlow in Recents so OEM cleaners do not kill the agent.</string>
+    <string name="battery_autostart_title">Autostart</string>
+    <string name="battery_autostart_body">Allow DeviceFlow to start by itself after a reboot or an app kill. The button opens your phone maker\'s autostart page, or the app settings page if the page is not found.</string>
+    <string name="battery_autostart_open">Open autostart settings</string>
 
     <string name="help_title">Help</string>
     <string name="help_intro">Short guides for pairing, keeping the agent online, dual-SIM phones, and common fixes.</string>

@@ -18,6 +18,7 @@ import type { Contact } from '../../shared/api/phase6'
 import { Button, Field, TextInput } from '../../shared/ui/Form'
 import { ContactPicker } from '../../shared/ui/ContactPicker'
 import { useAuthStore } from '../../features/auth/authStore'
+import { useLiveEvents } from '../../shared/ws/useLiveEvents'
 
 export function MessagesPage() {
   const { t } = useTranslation()
@@ -55,9 +56,13 @@ export function MessagesPage() {
     })
     const id = window.setInterval(() => {
       void refresh().catch(() => undefined)
-    }, 4000)
+    }, 15_000)
     return () => window.clearInterval(id)
   }, [refresh, t])
+
+  useLiveEvents(['message.updated', 'inbound.created'], () => {
+    void refresh().catch(() => undefined)
+  })
 
   function onPickContact(contact: Contact | null) {
     if (!contact) {
@@ -201,6 +206,17 @@ export function MessagesPage() {
                     <td>{m.device_name || '—'}</td>
                     <td>
                       <span className={`status-chip status-${m.status}`}>{m.status}</span>
+                      {m.status === 'delivered' && m.delivered_at ? (
+                        <div className="muted-text" style={{ fontSize: 11 }}>
+                          {new Date(m.delivered_at).toLocaleString()}
+                        </div>
+                      ) : null}
+                      {m.error_message && ['failed', 'dead_letter'].includes(m.status) ? (
+                        <div className="muted-text" style={{ fontSize: 11 }}>
+                          {m.error_code ? `${m.error_code}: ` : ''}
+                          {m.error_message}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="row-actions">
                       {['failed', 'dead_letter', 'cancelled'].includes(m.status) ? (

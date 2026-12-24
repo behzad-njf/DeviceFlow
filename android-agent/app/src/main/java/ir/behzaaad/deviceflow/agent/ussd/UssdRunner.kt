@@ -201,16 +201,19 @@ class UssdAccessibilityService : AccessibilityService() {
             return longer.contains(shorter) || shorter.contains(longer.take(shorter.length))
         }
 
-        private fun collectText(node: AccessibilityNodeInfo?): String {
-            if (node == null) return ""
+        private fun collectText(node: AccessibilityNodeInfo?, depth: Int = 0): String {
+            if (node == null || depth > MAX_TREE_DEPTH) return ""
             val sb = StringBuilder()
             node.text?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
             node.contentDescription?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
-            for (i in 0 until node.childCount) {
-                sb.append(collectText(node.getChild(i)))
+            val childCount = node.childCount
+            for (i in 0 until childCount) {
+                sb.append(collectText(node.getChild(i), depth + 1))
             }
             return sb.toString()
         }
+
+        private const val MAX_TREE_DEPTH = 60
 
         fun looksLikeUssdDialog(text: String): Boolean {
             val lower = text.lowercase()

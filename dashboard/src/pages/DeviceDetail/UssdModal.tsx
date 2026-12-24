@@ -135,7 +135,10 @@ export function UssdModal({ open, onClose, token, deviceId, sims = [], onFinishe
           return [...next, { role: 'in', text: response }]
         })
         setSessionCode(payload)
-        setAwaitingInput(done.status === 'acked')
+        setAwaitingInput(done.status === 'acked' && result.awaiting_input === true)
+        if (done.status === 'acked' && result.awaiting_input !== true) {
+          setCode(payload)
+        }
         setReply('')
         onFinished?.()
       } catch (err) {
@@ -170,7 +173,15 @@ export function UssdModal({ open, onClose, token, deviceId, sims = [], onFinishe
     void runStep(composed, reply.trim())
   }
 
-  const sessionStarted = transcript.length > 0
+  function onNewRequest() {
+    setCode('')
+    setSessionCode('')
+    setReply('')
+    setAwaitingInput(false)
+    setError(null)
+  }
+
+  const sessionStarted = awaitingInput
 
   return (
     <Modal
@@ -185,13 +196,25 @@ export function UssdModal({ open, onClose, token, deviceId, sims = [], onFinishe
             {t('detail.ussdDone')}
           </Button>
           {!awaitingInput ? (
-            <Button
-              type="button"
-              disabled={busy || !code.trim() || (multiSim && simSlot == null)}
-              onClick={() => void runStep(code.trim())}
-            >
-              {busy ? t('detail.ussdWaiting') : t('detail.runUssd')}
-            </Button>
+            <>
+              {transcript.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={onNewRequest}
+                >
+                  {t('detail.ussdNewRequest')}
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                disabled={busy || !code.trim() || (multiSim && simSlot == null)}
+                onClick={() => void runStep(code.trim())}
+              >
+                {busy ? t('detail.ussdWaiting') : t('detail.runUssd')}
+              </Button>
+            </>
           ) : (
             <Button
               type="button"
@@ -239,7 +262,7 @@ export function UssdModal({ open, onClose, token, deviceId, sims = [], onFinishe
           <TextInput
             id="ussd-code"
             value={code}
-            disabled={busy || sessionStarted}
+            disabled={busy}
             onChange={(e) => setCode(e.target.value)}
             placeholder="*141#"
           />

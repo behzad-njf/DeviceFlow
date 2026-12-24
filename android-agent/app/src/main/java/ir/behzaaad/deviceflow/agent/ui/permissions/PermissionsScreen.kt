@@ -98,6 +98,13 @@ private fun runtimeItems(): List<RuntimePermissionItem> = buildList {
     )
     add(
         RuntimePermissionItem(
+            Manifest.permission.READ_CALL_LOG,
+            R.string.perm_call_log_title,
+            R.string.perm_call_log_why,
+        ),
+    )
+    add(
+        RuntimePermissionItem(
             Manifest.permission.READ_CONTACTS,
             R.string.perm_contacts_title,
             R.string.perm_contacts_why,

@@ -36,7 +36,10 @@ def message_summary(message: Message) -> dict:
         "device": str(message.device_id) if message.device_id else None,
         "device_name": message.device.name if message.device_id else None,
         "retry_count": message.retry_count,
+        "error_code": message.error_code,
         "error_message": message.error_message,
+        "delivered_at": message.delivered_at.isoformat() if message.delivered_at else None,
+        "delivered": message.status == Message.Status.DELIVERED,
         "updated_at": message.updated_at.isoformat() if message.updated_at else None,
     }
 
@@ -71,6 +74,16 @@ def publish_device_updated(device: Device) -> None:
 
 def publish_message_updated(message: Message) -> None:
     broadcast_tenant(message.tenant_id, "message.updated", message_summary(message))
+    if message.device_id and message.status in (
+        Message.Status.ASSIGNED,
+        Message.Status.RETRYING,
+    ):
+        # Wake the agent so it fetches the new command at once.
+        broadcast_device(
+            message.device_id,
+            "command.available",
+            {"message_id": str(message.id)},
+        )
     if message.device_id:
         broadcast_tenant(
             message.tenant_id,

@@ -177,6 +177,26 @@ class DeviceCommand(models.Model):
         indexes = [models.Index(fields=["device", "status"])]
 
 
+class DeviceGroup(models.Model):
+    """Tenant-level group of devices. A device can be in many groups."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(
+        "tenants.Tenant", on_delete=models.CASCADE, related_name="device_groups"
+    )
+    name = models.CharField(max_length=255)
+    devices = models.ManyToManyField(Device, blank=True, related_name="groups")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        unique_together = ("tenant", "name")
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class AgentRelease(models.Model):
     """Hosted APK artifacts for OTA updates."""
 
@@ -195,6 +215,10 @@ class AgentRelease(models.Model):
     checksum_sha256 = models.CharField(max_length=64, blank=True, default="")
     download_url = models.URLField(blank=True, default="")
     is_active = models.BooleanField(default=True)
+    rollout_percent = models.PositiveSmallIntegerField(default=100)
+    target_devices = models.ManyToManyField(
+        "Device", blank=True, related_name="targeted_releases"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -53,15 +53,24 @@ class DeviceFlowApi(private val baseUrl: String, private val deviceToken: String
                 setRequestProperty("Content-Type", "application/json")
             }
         }
-        if (body != null) {
-            OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
+        try {
+            if (body != null) {
+                OutputStreamWriter(conn.outputStream).use { it.write(body.toString()) }
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text =
+                if (stream == null) {
+                    ""
+                } else {
+                    BufferedReader(InputStreamReader(stream)).use { it.readText() }
+                }
+            if (code !in 200..299) {
+                throw IllegalStateException("HTTP $code: $text")
+            }
+            return if (text.isBlank()) JSONObject() else JSONObject(text)
+        } finally {
+            conn.disconnect()
         }
-        val code = conn.responseCode
-        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-        val text = BufferedReader(InputStreamReader(stream)).use { it.readText() }
-        if (code !in 200..299) {
-            throw IllegalStateException("HTTP $code: $text")
-        }
-        return if (text.isBlank()) JSONObject() else JSONObject(text)
     }
 }

@@ -57,7 +57,7 @@ fun PairingScreen(
 
     var serverUrl by rememberSaveable {
         mutableStateOf(
-            prefs.serverUrl.removeSuffix("/api/v1").ifBlank { "http://10.0.2.2:8000" },
+            prefs.serverUrl.removeSuffix("/api/v1").ifBlank { AgentPreferences.DEFAULT_SERVER_URL.removeSuffix("/api/v1") },
         )
     }
     var pairingCode by rememberSaveable { mutableStateOf("") }
@@ -128,6 +128,11 @@ fun PairingScreen(
                     scope.launch {
                         try {
                             val apiBase = normalizeApiBase(serverUrl)
+                            if (!BuildConfig.DEBUG && apiBase.startsWith("http://")) {
+                                throw IllegalStateException(
+                                    context.getString(R.string.pairing_https_required),
+                                )
+                            }
                             prefs.serverUrl = apiBase
                             val api = DeviceFlowApi(apiBase)
                             val snapshot = DeviceHealth.snapshot(context)
