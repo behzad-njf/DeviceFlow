@@ -39,7 +39,8 @@ ExecStart=/home/mrhib/DeviceFlow/backend/.venv/bin/celery \
     -A config \
     worker \
     --loglevel=info \
-    --concurrency=2
+    --concurrency=2 \
+    --queues=deviceflow
 
 Restart=on-failure
 RestartSec=5

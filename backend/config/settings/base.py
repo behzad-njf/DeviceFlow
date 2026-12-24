@@ -195,6 +195,10 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
+# Dedicated queue so DeviceFlow tasks do not mix with other Celery apps on the same Redis.
+CELERY_TASK_DEFAULT_QUEUE = "deviceflow"
+CELERY_TASK_DEFAULT_EXCHANGE = "deviceflow"
+CELERY_TASK_DEFAULT_ROUTING_KEY = "deviceflow"
 CELERY_BEAT_SCHEDULE = {
     "mark-stale-devices-offline": {
         "task": "devices.mark_stale_devices_offline",
