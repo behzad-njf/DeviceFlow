@@ -56,11 +56,13 @@ class SmsSender(private val context: Context) {
                     if (remaining.decrementAndGet() <= 0) latch.countDown()
                 }
             }
+        // SmsManager delivers the sent PendingIntent from the telephony/system
+        // process, so this dynamic receiver must be exported to receive it.
         ContextCompat.registerReceiver(
             appCtx,
             receiver,
             IntentFilter(action),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
+            ContextCompat.RECEIVER_EXPORTED,
         )
         try {
             val sentIntents =

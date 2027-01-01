@@ -93,6 +93,7 @@ class AgentService : Service() {
         running.set(false)
         stopSocket()
         DeviceLocation.stop(this)
+        executor.shutdownNow()
         backgroundExecutor.shutdownNow()
         smsExecutor.shutdownNow()
         super.onDestroy()
